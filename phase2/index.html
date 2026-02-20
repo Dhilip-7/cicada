@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SC Web App — Phase 2</title>
+    <link rel="stylesheet" href="style.css?v=4" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+       AUTH SCREEN (Login / Register)
+  ═══════════════════════════════════════════════════════════════ -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-shell">
+            <div class="auth-card">
+                <div class="auth-hero">
+                    <span class="phase-badge">PHASE 2 — ENCRYPTED</span>
+                    <h1>SC Web App</h1>
+                    <p class="auth-subtitle">
+                        Secure Chat — AES-256-GCM Encryption<br />
+                        <strong style="color:#25d366;">🔒 Messages are end-to-end encrypted.</strong>
+                    </p>
+                    <ul>
+                        <li>🔑 ECDH P-256 key exchange on connect</li>
+                        <li>🔒 AES-256-GCM message encryption</li>
+                        <li>✅ Server sees only IP, packet size, timestamps</li>
+                        <li>✅ Wireshark shows only encrypted ciphertext</li>
+                    </ul>
+                    <div class="key-flow-preview">
+                        <div class="kf-step">Alice generates ECDH keypair</div>
+                        <div class="kf-arrow">↓</div>
+                        <div class="kf-step">Exchange public keys via server</div>
+                        <div class="kf-arrow">↓</div>
+                        <div class="kf-step">Derive shared AES-256 secret</div>
+                        <div class="kf-arrow">↓</div>
+                        <div class="kf-step">Encrypt messages with AES-GCM</div>
+                    </div>
+                </div>
+                <div class="auth-form">
+                    <div class="auth-tabs">
+                        <button id="tab-login" class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+                        <button id="tab-register" class="auth-tab" onclick="switchTab('register')">Create
+                            Account</button>
+                    </div>
+                    <div id="form-login">
+                        <label class="input-label">
+                            <span>Username</span>
+                            <input id="login-username" type="text" placeholder="Enter username"
+                                autocomplete="username" />
+                        </label>
+                        <label class="input-label">
+                            <span>Password</span>
+                            <input id="login-password" type="password" placeholder="Enter password"
+                                autocomplete="current-password" />
+                        </label>
+                        <button class="auth-submit" onclick="handleLogin()">Sign In Securely</button>
+                    </div>
+                    <div id="form-register" style="display:none">
+                        <label class="input-label">
+                            <span>Username</span>
+                            <input id="reg-username" type="text" placeholder="Choose a username"
+                                autocomplete="username" />
+                        </label>
+                        <label class="input-label">
+                            <span>Password</span>
+                            <input id="reg-password" type="password" placeholder="Choose a password"
+                                autocomplete="new-password" />
+                        </label>
+                        <label class="input-label">
+                            <span>Confirm Password</span>
+                            <input id="reg-confirm" type="password" placeholder="Repeat password"
+                                autocomplete="new-password" />
+                        </label>
+                        <button class="auth-submit" onclick="handleRegister()">Create Secure Account</button>
+                    </div>
+                    <p id="auth-status" class="status-bar"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+       CHAT SCREEN
+  ═══════════════════════════════════════════════════════════════ -->
+    <div id="chat-screen" class="screen">
+        <div class="app-shell">
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-profile">
+                        <div class="avatar" id="my-avatar">?</div>
+                        <div>
+                            <strong id="my-username">—</strong>
+                            <span class="online-dot">● Online · 🔒 Encrypted</span>
+                        </div>
+                    </div>
+                    <button class="icon-btn" id="logout-btn" title="Logout">⏻</button>
+                </div>
+
+                <div class="sidebar-search">
+                    <input type="text" id="user-search" placeholder="🔍 Search users..." />
+                </div>
+
+                <div class="sidebar-section-title">Online Users</div>
+                <div id="user-list" class="user-list">
+                    <p class="empty-state">No other users online</p>
+                </div>
+
+                <div class="phase-info">
+                    <strong>🔒 Phase 2 — Encrypted</strong>
+                    <p>ECDH key exchange + AES-256-GCM. Server cannot read your messages.</p>
+                </div>
+            </aside>
+
+            <button class="mobile-back" id="mobile-back">← Back</button>
+
+            <!-- CHAT PANEL -->
+            <main class="chat-panel" id="chat-panel">
+                <div id="no-chat" class="no-chat-placeholder">
+                    <div class="no-chat-icon">🔒</div>
+                    <h3>Select a user to start an encrypted chat</h3>
+                    <p>Keys are exchanged automatically when you select a contact.</p>
+                    <div class="info-box">
+                        <strong>🔑 How Key Exchange Works</strong>
+                        <p>When you open a chat, your browser generates an ECDH P-256 keypair. Public keys are exchanged
+                            via the server. A shared AES-256-GCM key is derived locally — the server never sees it.</p>
+                    </div>
+                </div>
+
+                <div id="active-chat">
+                    <header class="chat-header">
+                        <div class="chat-profile">
+                            <div class="avatar" id="chat-avatar">?</div>
+                            <div>
+                                <h3 id="chat-username">—</h3>
+                                <p id="chat-status">Offline</p>
+                            </div>
+                        </div>
+                        <div class="chat-actions">
+                            <span id="key-status-badge" class="key-badge pending">🔑 Exchanging keys...</span>
+                        </div>
+                    </header>
+
+                    <div class="chat-messages" id="chat-messages"></div>
+
+                    <div class="chat-composer">
+                        <textarea id="message-input" placeholder="Type a message... (AES-256-GCM encrypted)"
+                            rows="1"></textarea>
+                        <button id="send-btn" class="send-button">➤</button>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Key Exchange Notification -->
+    <div id="key-toast" class="key-toast hidden"></div>
+
+    <script src="app.js?v=4"></script>
+</body>
+
+</html>

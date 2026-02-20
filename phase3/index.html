@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SC Web App — Phase 3</title>
+    <link rel="stylesheet" href="style.css?v=4" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-shell">
+            <div class="auth-card">
+                <div class="auth-hero">
+                    <span class="phase-badge">PHASE 3 — TRAFFIC OBFUSCATION</span>
+                    <h1>SC Web App</h1>
+                    <p class="auth-subtitle">
+                        Maximum Metadata Protection<br />
+                        <strong style="color:#22d3ee;">🛡️ Padding + Dummy Traffic + Jitter</strong>
+                    </p>
+                    <ul>
+                        <li>🛡️ Messages padded to fixed bucket sizes (512B–8KB)</li>
+                        <li>🛡️ Heartbeat dummy packets every 5–10 seconds</li>
+                        <li>🛡️ Random 100–1000ms send delay (jitter)</li>
+                        <li>✅ Wireshark sees constant stream, uniform sizes</li>
+                        <li>✅ Cannot correlate timing to real-world events</li>
+                    </ul>
+                    <div class="defense-layers">
+                        <div class="defense-item active">
+                            <span class="d-icon">📦</span>
+                            <div>
+                                <strong>Layer 1: Padding</strong>
+                                <small>Fixed bucket sizes hide message length</small>
+                            </div>
+                        </div>
+                        <div class="defense-item active">
+                            <span class="d-icon">💓</span>
+                            <div>
+                                <strong>Layer 2: Dummy Traffic</strong>
+                                <small>Constant heartbeat packets</small>
+                            </div>
+                        </div>
+                        <div class="defense-item active">
+                            <span class="d-icon">⏱️</span>
+                            <div>
+                                <strong>Layer 3: Jitter</strong>
+                                <small>Random 100–1000ms send delay</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="auth-form">
+                    <div class="auth-tabs">
+                        <button id="tab-login" class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+                        <button id="tab-register" class="auth-tab" onclick="switchTab('register')">Create
+                            Account</button>
+                    </div>
+                    <div id="form-login" style="display:flex;flex-direction:column;gap:0.9rem">
+                        <label class="input-label">
+                            <span>Username</span>
+                            <input id="login-username" type="text" placeholder="Enter username" />
+                        </label>
+                        <label class="input-label">
+                            <span>Password</span>
+                            <input id="login-password" type="password" placeholder="Enter password" />
+                        </label>
+                        <button class="auth-submit" onclick="handleLogin()">Sign In Securely</button>
+                    </div>
+                    <div id="form-register" style="display:none;flex-direction:column;gap:0.9rem">
+                        <label class="input-label">
+                            <span>Username</span>
+                            <input id="reg-username" type="text" placeholder="Choose a username" />
+                        </label>
+                        <label class="input-label">
+                            <span>Password</span>
+                            <input id="reg-password" type="password" placeholder="Choose a password" />
+                        </label>
+                        <label class="input-label">
+                            <span>Confirm Password</span>
+                            <input id="reg-confirm" type="password" placeholder="Repeat password" />
+                        </label>
+                        <button class="auth-submit" onclick="handleRegister()">Create Account</button>
+                    </div>
+                    <p id="auth-status" class="status-bar"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAT SCREEN -->
+    <div id="chat-screen" class="screen">
+        <div class="app-shell">
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-profile">
+                        <div class="avatar" id="my-avatar">?</div>
+                        <div>
+                            <strong id="my-username">—</strong>
+                            <span class="online-dot">● Online · 🛡️ Obfuscated</span>
+                        </div>
+                    </div>
+                    <button class="icon-btn" id="logout-btn" title="Logout">⏻</button>
+                </div>
+
+                <!-- Traffic Stats Panel -->
+                <div class="traffic-stats">
+                    <div class="ts-title">🛡️ Live Traffic Stats</div>
+                    <div class="ts-grid">
+                        <div class="ts-item">
+                            <span id="stat-real">0</span>
+                            <small>Real msgs</small>
+                        </div>
+                        <div class="ts-item">
+                            <span id="stat-dummy">0</span>
+                            <small>Dummy pkts</small>
+                        </div>
+                        <div class="ts-item">
+                            <span id="stat-bucket">—</span>
+                            <small>Last bucket</small>
+                        </div>
+                        <div class="ts-item">
+                            <span id="stat-jitter">—</span>
+                            <small>Last jitter</small>
+                        </div>
+                    </div>
+                    <div class="ts-note">An attacker sees all packets as identical.</div>
+                </div>
+
+                <div class="sidebar-search">
+                    <input type="text" id="user-search" placeholder="🔍 Search users..." />
+                </div>
+
+                <div class="sidebar-section-title">Online Users</div>
+                <div id="user-list" class="user-list">
+                    <p class="empty-state">No other users online</p>
+                </div>
+            </aside>
+
+            <button class="mobile-back" id="mobile-back">← Back</button>
+
+            <!-- CHAT PANEL -->
+            <main class="chat-panel" id="chat-panel">
+                <div id="no-chat" class="no-chat-placeholder">
+                    <div class="no-chat-icon">🛡️</div>
+                    <h3>Select a user to start an obfuscated chat</h3>
+                    <p>All three defense layers activate automatically.</p>
+                    <div class="defense-preview">
+                        <div class="dp-row"><span>📦 Padding</span><span class="dp-val">512B / 1KB / 4KB / 8KB
+                                buckets</span></div>
+                        <div class="dp-row"><span>💓 Heartbeat</span><span class="dp-val">Every 5–10 seconds</span>
+                        </div>
+                        <div class="dp-row"><span>⏱️ Jitter</span><span class="dp-val">100–1000ms random delay</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="active-chat">
+                    <header class="chat-header">
+                        <div class="chat-profile">
+                            <div class="avatar" id="chat-avatar">?</div>
+                            <div>
+                                <h3 id="chat-username">—</h3>
+                                <p id="chat-status">Offline</p>
+                            </div>
+                        </div>
+                        <div class="chat-actions">
+                            <span id="key-status-badge" class="key-badge pending">🔑 Exchanging...</span>
+                            <span class="obf-badge">🛡️ OBFUSCATED</span>
+                        </div>
+                    </header>
+
+                    <div class="chat-messages" id="chat-messages"></div>
+
+                    <div class="chat-composer">
+                        <textarea id="message-input" placeholder="Type a message... (padded + jittered + encrypted)"
+                            rows="1"></textarea>
+                        <button id="send-btn" class="send-button">➤</button>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <div id="key-toast" class="key-toast hidden"></div>
+
+    <script src="app.js?v=4"></script>
+</body>
+
+</html>

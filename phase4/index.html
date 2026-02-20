@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#7c3aed" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SC Chat" />
+    <title>SC Web App — Phase 4</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-shell">
+            <div class="auth-card">
+                <div class="auth-hero">
+                    <span class="phase-badge">PHASE 4 — ANDROID PWA + WAN</span>
+                    <h1>SC Web App</h1>
+                    <p class="auth-subtitle">
+                        Full Deployment — Install on Android<br />
+                        <strong style="color:#a78bfa;">🌐 WAN + PWA + All Security Layers</strong>
+                    </p>
+                    <ul>
+                        <li>🔒 AES-256-GCM end-to-end encryption</li>
+                        <li>🔑 ECDH P-256 key exchange</li>
+                        <li>📦 Packet padding (512B–8KB buckets)</li>
+                        <li>💓 Heartbeat dummy traffic</li>
+                        <li>⏱️ Timing jitter (100–1000ms)</li>
+                        <li>📱 Install on Android home screen</li>
+                        <li>🌐 Works over WAN (with port forwarding)</li>
+                    </ul>
+                    <div class="install-prompt" id="install-prompt" style="display:none">
+                        <button class="install-btn" id="install-btn">📱 Install on Android</button>
+                    </div>
+                    <div class="wan-info">
+                        <strong>🌐 WAN Setup</strong>
+                        <p>Forward ports 8006 + 8007 on your router to this server. Use your public IP in app.js.</p>
+                    </div>
+                </div>
+                <div class="auth-form">
+                    <div class="auth-tabs">
+                        <button id="tab-login" class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+                        <button id="tab-register" class="auth-tab" onclick="switchTab('register')">Create
+                            Account</button>
+                    </div>
+                    <div id="form-login" style="display:flex;flex-direction:column;gap:0.9rem">
+                        <label class="input-label">
+                            <span>Username</span>
+                            <input id="login-username" type="text" placeholder="Enter username"
+                                autocomplete="username" />
+                        </label>
+                        <label class="input-label">
+                            <span>Password</span>
+                            <input id="login-password" type="password" placeholder="Enter password"
+                                autocomplete="current-password" />
+                        </label>
+                        <button class="auth-submit" onclick="handleLogin()">Sign In Securely</button>
+                    </div>
+                    <div id="form-register" style="display:none;flex-direction:column;gap:0.9rem">
+                        <label class="input-label">
+                            <span>Username</span>
+                            <input id="reg-username" type="text" placeholder="Choose a username"
+                                autocomplete="username" />
+                        </label>
+                        <label class="input-label">
+                            <span>Password</span>
+                            <input id="reg-password" type="password" placeholder="Choose a password"
+                                autocomplete="new-password" />
+                        </label>
+                        <label class="input-label">
+                            <span>Confirm Password</span>
+                            <input id="reg-confirm" type="password" placeholder="Repeat password"
+                                autocomplete="new-password" />
+                        </label>
+                        <button class="auth-submit" onclick="handleRegister()">Create Account</button>
+                    </div>
+                    <p id="auth-status" class="status-bar"></p>
+                    <div id="connection-status" class="conn-status">
+                        <span id="conn-dot" class="conn-dot offline"></span>
+                        <span id="conn-text">Not connected</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAT SCREEN -->
+    <div id="chat-screen" class="screen">
+        <div class="app-shell">
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-profile">
+                        <div class="avatar" id="my-avatar">?</div>
+                        <div>
+                            <strong id="my-username">—</strong>
+                            <span class="online-dot">● Online · 🌐 WAN</span>
+                        </div>
+                    </div>
+                    <button class="icon-btn" id="logout-btn" title="Logout">⏻</button>
+                </div>
+
+                <div class="security-stack">
+                    <div class="ss-title">🔐 Active Security Stack</div>
+                    <div class="ss-layers">
+                        <div class="ss-layer">🔒 AES-256-GCM</div>
+                        <div class="ss-layer">🔑 ECDH P-256</div>
+                        <div class="ss-layer">📦 Padding</div>
+                        <div class="ss-layer">💓 Dummy Traffic</div>
+                        <div class="ss-layer">⏱️ Jitter</div>
+                        <div class="ss-layer">🌐 WAN/PWA</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-search">
+                    <input type="text" id="user-search" placeholder="🔍 Search users..." />
+                </div>
+
+                <div class="sidebar-section-title">Online Users</div>
+                <div id="user-list" class="user-list">
+                    <p class="empty-state">No other users online</p>
+                </div>
+            </aside>
+
+
+            <!-- CHAT PANEL -->
+            <main class="chat-panel" id="chat-panel">
+                <div id="no-chat" class="no-chat-placeholder">
+                    <div class="no-chat-icon">🌐</div>
+                    <h3>Select a user to start a secure WAN chat</h3>
+                    <p>All security layers are active. Works over the internet.</p>
+                    <div class="phase-comparison">
+                        <div class="pc-row"><span>Phase 1</span><span class="pc-val danger">Plain text</span></div>
+                        <div class="pc-row"><span>Phase 2</span><span class="pc-val warn">Encrypted</span></div>
+                        <div class="pc-row"><span>Phase 3</span><span class="pc-val ok">Obfuscated</span></div>
+                        <div class="pc-row"><span>Phase 4</span><span class="pc-val best">WAN + PWA ✓</span></div>
+                    </div>
+                </div>
+
+                <div id="active-chat">
+                    <header class="chat-header">
+                        <button class="icon-btn mobile-back" id="mobile-back" style="margin-right:0.5rem">←</button>
+                        <div class="chat-profile">
+                            <div class="avatar" id="chat-avatar">?</div>
+                            <div>
+                                <h3 id="chat-username">—</h3>
+                                <p id="chat-status">Offline</p>
+                            </div>
+                        </div>
+                        <div class="chat-actions">
+                            <span id="key-status-badge" class="key-badge pending">🔑 Exchanging...</span>
+                            <span class="obf-badge">🌐 WAN</span>
+                        </div>
+                    </header>
+
+                    <div class="chat-messages" id="chat-messages"></div>
+
+                    <div class="chat-composer">
+                        <textarea id="message-input" placeholder="Type a message... (fully secured)"
+                            rows="1"></textarea>
+                        <button id="send-btn" class="send-button">➤</button>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <div id="key-toast" class="key-toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

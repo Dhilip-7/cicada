@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SC Web App — Phase 1</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       LOGIN SCREEN
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="login-screen" class="screen active">
+    <div class="auth-shell">
+      <div class="auth-card">
+        <div class="auth-hero">
+          <span class="phase-badge">PHASE 1 — PLAIN TEXT</span>
+          <h1>SC Web App</h1>
+          <p class="auth-subtitle">
+            Secure Chat — Educational Demo<br/>
+            <strong style="color:#f87171;">⚠️ No encryption in this phase.</strong><br/>
+            All messages are sent and logged as plain text.
+          </p>
+          <ul>
+            <li>🔴 Messages visible to anyone on the network</li>
+            <li>🔴 Server logs your IP, username &amp; message content</li>
+            <li>🔴 Wireshark can capture everything in readable form</li>
+          </ul>
+        </div>
+        <div class="auth-form">
+          <h2>Enter Username</h2>
+          <p class="auth-note">No password needed in Phase 1. Just pick a unique username.</p>
+          <label class="input-label">
+            <span>Username</span>
+            <input id="username-input" type="text" placeholder="e.g. alice" autocomplete="off" />
+          </label>
+          <button id="join-btn" class="auth-submit">Join Chat</button>
+          <p id="auth-status" class="status-bar"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       CHAT SCREEN
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="chat-screen" class="screen">
+    <div class="app-shell">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-profile">
+            <div class="avatar" id="my-avatar">?</div>
+            <div>
+              <strong id="my-username">—</strong>
+              <span class="online-dot">● Online</span>
+            </div>
+          </div>
+          <button class="icon-btn" id="logout-btn" title="Logout">⏻</button>
+        </div>
+
+        <div class="sidebar-search">
+          <input type="text" id="user-search" placeholder="🔍 Search users..." />
+        </div>
+
+        <div class="sidebar-section-title">Online Users</div>
+        <div id="user-list" class="user-list">
+          <p class="empty-state">No other users online</p>
+        </div>
+
+        <div class="phase-warning">
+          <strong>⚠️ Phase 1 Warning</strong>
+          <p>All messages are plain text. The server logs every message with your IP address and content.</p>
+        </div>
+      </aside>
+
+      <!-- MOBILE BACK BUTTON -->
+      <button class="mobile-back" id="mobile-back">← Back</button>
+
+      <!-- CHAT PANEL -->
+      <main class="chat-panel" id="chat-panel">
+        <!-- No chat selected -->
+        <div id="no-chat" class="no-chat-placeholder">
+          <div class="no-chat-icon">💬</div>
+          <h3>Select a user to start chatting</h3>
+          <p>Choose someone from the online users list on the left.</p>
+          <div class="threat-box">
+            <strong>🔴 Security Threat Active</strong>
+            <p>In this phase, your messages travel as plain text over the network. An attacker using Wireshark can read every word.</p>
+          </div>
+        </div>
+
+        <!-- Active chat -->
+        <div id="active-chat" style="display:none; height:100%; display:none; flex-direction:column;">
+          <header class="chat-header">
+            <div class="chat-profile">
+              <div class="avatar" id="chat-avatar">?</div>
+              <div>
+                <h3 id="chat-username">—</h3>
+                <p id="chat-status">Offline</p>
+              </div>
+            </div>
+            <div class="chat-actions">
+              <span class="plain-text-badge">⚠️ PLAIN TEXT</span>
+            </div>
+          </header>
+
+          <div class="chat-messages" id="chat-messages"></div>
+
+          <div class="chat-composer">
+            <textarea
+              id="message-input"
+              placeholder="Type a message... (sent as plain text)"
+              rows="1"
+            ></textarea>
+            <button id="send-btn" class="send-button">Send</button>
+          </div>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- CONNECTION STATUS BAR -->
+  <div id="conn-bar" class="conn-bar hidden">
+    <span id="conn-text">Connecting...</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

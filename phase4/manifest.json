@@ -1,0 +1,30 @@
+{
+    "name": "SC Web App — Phase 4",
+    "short_name": "SC Chat",
+    "description": "Secure encrypted chat with traffic obfuscation — Phase 4 PWA",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#070d1a",
+    "theme_color": "#7c3aed",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "categories": [
+        "communication",
+        "security"
+    ],
+    "lang": "en",
+    "scope": "/"
+}
